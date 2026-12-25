@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('mv', {
   emotion: id => ipcRenderer.send('mv:emotion', id),
   ad: id => ipcRenderer.send('mv:ad', id),
   frameAct: (kind, id) => ipcRenderer.invoke('mv:frame-act', kind, id),
+  shareX: (id, text) => ipcRenderer.send('mv:share-x', id, text),
   pickShotDir: cur => ipcRenderer.invoke('mv:shot-pick', cur),
   openShotDir: dir => ipcRenderer.send('mv:shot-open', dir),
   reload: id => ipcRenderer.send('mv:reload', id),

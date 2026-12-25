@@ -2074,6 +2074,11 @@ ipcMain.handle('mv:shot-pick', async (_e, cur) => {
 });
 ipcMain.on('mv:log', (_e, level, msg) => { if (typeof msg === 'string') appLog(msg.slice(0, 200), level === 'WARN' ? 'WARN' : 'INFO'); });
 ipcMain.on('mv:shot-open', (_e, dir) => { const d = shotBase(dir); try { fs.mkdirSync(d, { recursive: true }); } catch { /* 無視 */ } shell.openPath(d); });
+ipcMain.on('mv:share-x', (_e, id, text) => {   // Xの投稿画面を開く(本文だけ入れる。画像は、コピー済みのものを貼り付けてもらう)
+  if (!ID_RE.test(String(id))) return;
+  const t = String(text || '').slice(0, 250);
+  shell.openExternal('https://x.com/intent/post?text=' + encodeURIComponent(t));
+});
 ipcMain.handle('mv:shot', async (_e, id, label, dirPref, noCmt) => {
   let step = '開始';
   try {

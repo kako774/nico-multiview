@@ -116,8 +116,8 @@ body.dragmode .tile.dragsrc .content::after{content:attr(data-label) "\A(移動�
 .tag{font-size:14px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--tagbg);cursor:grab;
   min-width:5.5em;max-width:none;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head .grow{flex:1;min-width:0}
-.head button.shot{display:inline-flex;align-items:center;justify-content:center;min-height:29px}
-.head button.shot svg{width:16px;height:16px;display:block;flex:none}
+.head button.shot,.head button.sharex{display:inline-flex;align-items:center;justify-content:center;min-height:29px}
+.head button.shot svg,.head button.sharex svg{width:16px;height:16px;display:block;flex:none}
 .head button{flex:0 0 auto;padding:4px 9px;font-size:15px;border-radius:5px;white-space:nowrap}
 .head button.on{border-color:var(--accent);color:var(--accent)}
 .head button.close:hover{border-color:var(--danger);color:var(--danger)}
@@ -463,14 +463,19 @@ body.showCmt .foot{display:flex}
       mk('★', 'メインにする(この枠を先頭・大きい枠へ)', () => {
         items = [id, ...items.filter(x => x !== id)]; if (layout === 'auto') layout = 'main'; render();
       }, 'star'),
-      (() => { const run = async (noCmt) => {
+      ...(() => { const run = async (noCmt, share) => {
         const r = await window.mv.shot(id, nameOf(id) || '', shotDir, noCmt).catch(e => ({ ok: false, error: '撮影に失敗しました(呼び出し: ' + String(e && e.message || e).slice(0, 60) + ')' }));
         if (!(r && r.ok)) { say((r && r.error) || '撮影に失敗しました', true); return; }
         if (r.png) {   // 本体側でコピーできなかったときは、ここでクリップボードにコピーする
           try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([r.png], { type: 'image/png' }) })]); window.mv.log && window.mv.log('INFO', 'スクリーンショットをクリップボードにコピーしました'); }
           catch (e) { say('クリップボードにコピーできませんでした(ファイルには保存しました)', true); window.mv.log && window.mv.log('WARN', 'スクショのコピーに失敗(画面側): ' + String(e && e.message || e).slice(0, 80)); }
         }   // 成功のときは、メッセージを出さない(ログに残す)
-      }; const b = mk('📷', 'この枠の映像(流れるコメントを含む)を撮る: クリップボードにコピーして、保存もします\n右クリック: コメントなしで撮る', () => run(false), 'shot'); b.addEventListener('contextmenu', e => { e.preventDefault(); run(true); }); b.innerHTML = '&#8203;<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'; return b; })(),
+        if (share) {   // Xの投稿画面を開く(画像は入れられないので、コピー済みの画像を貼り付けてもらう)
+          const ttl = ((infos.get(id) && infos.get(id).title) || '').trim();
+          window.mv.shareX(id, (ttl ? ttl + ' / ' : '') + 'ニコ生視聴中 https://live.nicovideo.jp/watch/' + id);
+          say('画像をコピーしました。Xの投稿画面で、Ctrl+V で貼り付けてください');
+        }
+      }; const b = mk('📷', 'この枠の映像(流れるコメントを含む)を撮る: クリップボードにコピーして、保存もします\n右クリック: コメントなしで撮る', () => run(false), 'shot'); b.addEventListener('contextmenu', e => { e.preventDefault(); run(true); }); b.innerHTML = '&#8203;<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'; const x = mk('', 'この枠の映像(コメント込み)を撮って、Xに投稿する\n画像はコピーされるので、投稿画面で貼り付けてください(Ctrl+V)', () => run(false, true), 'sharex'); x.style.fontSize = '0'; x.innerHTML = '&#8203;<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="display:block"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>'; return [b, x]; })(),
       mk('↻', '再読込(この枠だけ読み込み直す)', () => window.mv.reload(id), 'rel'),
       mk('↗', 'ブラウザで開く(既定のブラウザ)', () => window.mv.external(id), 'ext'),
       mk('✕', 'この枠を閉じる', () => { items = items.filter(x => x !== id); audioIds = audioIds.filter(x => x !== id); render(); }, 'close'));

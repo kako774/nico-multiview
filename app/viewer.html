@@ -52,7 +52,8 @@ input[type=text]:focus{outline:2px solid var(--accent)}
 .n{font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--sub)}
 .n.nick{color:var(--accent)}
 .n:hover{text-decoration:underline}
-.x{min-width:0;word-break:break-all;user-select:text;white-space:pre-wrap}
+/* 本文は、1件を必ず1行に収める(弾幕で行が高くならないように)。入りきらない分は「…」にする */
+.x{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text}
 
 @media all{
   .line{grid-template-columns:auto auto 10px minmax(0,1fr) minmax(0,9em);gap:1px 8px;padding:5px 10px}
@@ -208,6 +209,8 @@ body.nosrc .line{grid-template-columns:3.6em 4.4em 10px 9.5em 1fr}
 
   // タイムシフトのコメントは、再生時刻(放送の何時間何分何秒か)で表示する
   const tm = it => { if (it.vt == null) return clock(it.t); const v = Math.max(0, Math.floor(it.vt)), h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60), s = v % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+  // 改行と、続いた空白(全角や、見えない空白の文字も)を、空白1つにまとめる。元の文は it.text に残し、コピー・履歴・NGに使う
+  const oneLine = s => String(s).replace(/[\s\u0085\u115f\u1160\u200b\u2800\u3164\uffa0]+/g, ' ').trim() || '\u00a0';
   function makeRow(it) {
     const l = document.createElement('div'); l.className = 'line'; l.dataset.src = it.id; l.dataset.text = (it.nm + ' ' + it.text).toLowerCase(); l.dataset.u = it.u || '';
     const s = document.createElement('span'); s.className = 's'; s.style.color = color(it.id); s.textContent = nameOf(it.id); s.title = nameOf(it.id);
@@ -216,7 +219,7 @@ body.nosrc .line{grid-template-columns:3.6em 4.4em 10px 9.5em 1fr}
     const d = document.createElement('span'); d.className = 'd'; d.style.background = userColor(it.u);
     const n = document.createElement('span'); n.className = 'n' + (it.nm ? ' nick' : ''); n.textContent = dispName(it); n.title = (it.u && it.u[0] === 'h' ? '匿名(184)の投稿者 ID ' + it.u.slice(1) : n.textContent) + '(押すとメニュー)';
     if (ucol[it.u]) { n.style.color = ucol[it.u]; l.style.setProperty('--tint', tintOf(ucol[it.u])); }
-    const x = document.createElement('span'); x.className = 'x'; x.textContent = it.text;
+    const x = document.createElement('span'); x.className = 'x'; x.textContent = oneLine(it.text);
     l.append(no, t, d, n, s, x);
     l._it = it;
     if (isNg(it)) l.classList.add('ng');
@@ -344,6 +347,12 @@ body.nosrc .line{grid-template-columns:3.6em 4.4em 10px 9.5em 1fr}
     const a = document.createElement('span'); a.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:0;height:0`; document.body.appendChild(a);
     colorMenu(line._it, a); a.remove();
     setTimeout(() => { const s = window.getSelection && window.getSelection(); if (s) s.removeAllRanges(); }, 0);
+  });
+  // 1行に入りきらないコメントは、マウスを乗せると全文を出す
+  list.addEventListener('mouseover', e => {
+    const x = e.target.closest && e.target.closest('.x'); if (!x) return;
+    const line = x.closest('.line');
+    if (line && line._it && x.scrollWidth > x.clientWidth) x.title = line._it.text.trim(); else x.removeAttribute('title');
   });
   document.addEventListener('click', closeMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); if (selU) { selU = ''; restyle(); } } });

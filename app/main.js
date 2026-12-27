@@ -86,6 +86,17 @@ html.nmv [data-nmv-screen] {
   min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
   margin: 0 !important; padding: 0 !important; z-index: 2147483646 !important; background: #000 !important;
 }
+/* 配信者メッセージ(放送者コメント)とアンケートの質問「Q.」は、映像の外側の「上のバー」に出る。
+   映像の上端に重ねて見せる。出す・消す(約30秒で消える、固定表示は残る)は、ニコ生のページの動きのまま */
+html.nmv [class*="___player-display-header___"] {
+  position: fixed !important; z-index: 2147483647 !important; margin: 0 !important; padding: 0 !important; pointer-events: none !important;
+  left: calc(50vw - min(100vw, 100vh * 16 / 9) / 2) !important; width: min(100vw, calc(100vh * 16 / 9)) !important;
+  top: calc(50vh - min(100vh, 100vw * 9 / 16) / 2) !important; height: min(40px, 12vh, calc(100vw * 9 / 16 * .12)) !important;
+}
+html.nmv [class*="___player-display-header___"] [class*="___announcement-renderer___"],
+html.nmv [class*="___player-display-header___"] [class*="___announcement-renderer___"] * { visibility: visible !important; }
+html.nmv [class*="___player-display-header___"] [class*="___announcement-renderer___"] { pointer-events: none !important; padding: 2px 8px !important; }
+html.nmv [class*="___player-display-header___"] [class*="___announcement-renderer___"]:not([aria-hidden="true"]):not([data-fresh="false"]) a { pointer-events: auto !important; }
 /* シークバー(タイムシフトの巻き戻し)は、映像の下端に重ねて、枠にマウスを乗せたときだけ出す */
 html.nmv [class*="___seek-controller___"], html.nmv [class*="___seek-controller___"] * { visibility: visible !important; }
 html.nmv [class*="___seek-controller___"] {
